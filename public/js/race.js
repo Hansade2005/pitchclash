@@ -30,6 +30,7 @@ export class Race {
     this.kind = kindOf((cfg.entrants.find(e => e.type !== 'cop' && e.type !== 'traffic') || cfg.entrants[0]).veh); this.mode = { boat: 'water', heli: 'air', plane: 'air', space: 'space' }[this.kind] || 'road'; this.alt = { heli: 11, plane: 14, space: 1.3 }[this.kind] || 0;
     this.quality = game.quality; this.world = buildWorld(this.scene, game.renderer, T, this.quality, { mode: this.mode, alt: this.alt, relay: cfg.rule === 'relay', weather: cfg.weather, gates: this.gates });
     this.fx = new FX(this.scene, this.quality === 'low');
+    this.postLook = ({ night: this.world.theme.night || this.mode === 'space', saturation: cfg.weather ? 1.0 : undefined, tint: cfg.weather === 'snow' ? [0.97, 1.0, 1.04] : undefined });
     this.rule = cfg.rule || 'sprint'; this.laps = cfg.laps || 3; this.net = cfg.net || null; this.isHost = !this.net || cfg.isHost;
     this.state = 'countdown'; this.count = cfg.demo ? 0.1 : 3.6; this.time = 0; this.lastBeep = 4; this.endT = 0; this.over = false; this.sendT = 0; this.bandT = 0; this.paused = false;
     this.elimAt = ELIM_FIRST; this.elimOrder = []; this.firstFinish = 0; this.frame = 0;

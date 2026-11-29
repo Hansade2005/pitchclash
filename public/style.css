@@ -143,3 +143,27 @@ button.card.focus .shine { animation: shine 1.1s ease-out; } button.card.focus .
 .hudv .clean { overflow: visible; margin-bottom: 14px; } .hudv .clean.full i { animation: blink 0.4s infinite; }
 .hudv .speed.surge b { color: #ffd84a; text-shadow: 0 0 18px rgba(255, 190, 40, 0.8); }
 .hudv.small .feed div { font-size: 18px; } .hudv.small .feed { right: 12px; top: 30%; } .hudv.small .clean { width: 150px; }
+/* talk scenes */
+#talk { display: none; position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: inherit; }
+#talk .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 0.5s ease; }
+#talk .bar.top { top: 0; } #talk .bar.bot { bottom: 0; }
+#talk.on .bar { height: 11vh; }
+#talk .box { position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%); width: min(920px, 92vw); padding: 14px 22px 12px; background: linear-gradient(180deg, rgba(8, 10, 18, 0.72), rgba(8, 10, 18, 0.9)); border-left: 4px solid var(--ac, #35f0ff); border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.4s 0.2s; }
+#talk.on .box { opacity: 1; }
+#talk .who b { font-size: 21px; font-weight: 900; font-style: italic; letter-spacing: 0.5px; text-transform: uppercase; }
+#talk .who span { margin-left: 12px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #9aa5bd; }
+#talk p { margin: 6px 0 4px; min-height: 2.8em; font-size: 22px; line-height: 1.35; color: #f2f4fa; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+#talk .hint { text-align: right; font-size: 11px; letter-spacing: 1px; color: #7d879c; } #talk kbd { font: inherit; padding: 0 5px; border: 1px solid #556; border-radius: 3px; color: #cfd6e6; }
+@media (max-width: 640px) { #talk p { font-size: 17px; } #talk .who b { font-size: 17px; } }
+/* bets */
+.betres { margin: 6px 0 10px; padding: 10px 14px; border-radius: 8px; font-weight: 900; font-style: italic; letter-spacing: 1px; text-align: center; font-size: 18px; }
+.betres.won { background: linear-gradient(90deg, rgba(46, 230, 138, 0.18), rgba(46, 230, 138, 0.05)); color: #6ff5ae; border: 1px solid rgba(46, 230, 138, 0.5); }
+.betres.lost { background: linear-gradient(90deg, rgba(255, 70, 60, 0.18), rgba(255, 70, 60, 0.05)); color: #ff8a80; border: 1px solid rgba(255, 70, 60, 0.45); }
+.crow.wager img.map { width: 150px; height: 92px; object-fit: cover; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+/* wide screens: menus dock to the left so the garage, your car and the crew stay in view */
+@media (min-width: 1100px) {
+  .screen { justify-content: flex-start; padding-left: 3.5vw; background: linear-gradient(90deg, rgba(5, 6, 10, 0.78), rgba(5, 6, 10, 0.25) 55%, rgba(5, 6, 10, 0) 75%); }
+  .main .panel { width: min(740px, 54vw); }
+  .screen .panel { max-width: 54vw; }
+}
+@media (min-width: 1100px) { .main button.card .ct b { font-size: clamp(20px, 1.75vw, 28px); white-space: nowrap; } .main button.card .ct small { font-size: 12px; } }

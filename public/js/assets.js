@@ -10,11 +10,12 @@ const VEH_MODELS = ['fox', 'orion', 'meridian', 'atlas', 'bulldog', 'kestrel', '
 const SCALE = { marlin: 0.62, hornet: 0.42, skylark: 0.42 }, SPIN = /^(rotor|tailrotor|prop)$/;
 const PEOPLE = ['person_m1', 'person_f1', 'person_m2', 'person_f2', 'person_m3', 'person_f3', 'person_m5', 'person_f5', 'person_rex', 'person_lena', 'person_hans'];
 export const HANS = 'hans'; // the player's own character
-const CLIPS = ['Idle', 'Walk', 'Run', 'Dance1', 'Dance2', 'Talk', 'Phone', 'Drive', 'Jump', 'Die', 'Hit', 'Punch', 'Kick'];
+const CLIPS = ['SitTalk', 'Idle', 'Walk', 'Run', 'Dance1', 'Dance2', 'Talk', 'Phone', 'Drive', 'Jump', 'Die', 'Hit', 'Punch', 'Kick'];
 
 export const templates = {};   // vehicle templates by model name
 export const people = [];      // person source scenes
 export const clips = {};       // animation clips by name
+export const sets = {};        // scenery built in Blender (tools/garage): sets.garage
 
 const shared = {
   misc: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x555555 }),
@@ -139,14 +140,16 @@ export function makePerson(i) {
 }
 
 export async function loadAll(onProgress) {
-  const loader = new GLTFLoader(), total = VEH_MODELS.length + PEOPLE.length + 1; let done = 0;
+  const loader = new GLTFLoader(), total = VEH_MODELS.length + PEOPLE.length + 2; let done = 0;
   const load = url => loader.loadAsync(url).then(g => { onProgress(++done / total); return g; });
   const base = 'assets/models/';
-  const [veh, ppl, anim] = await Promise.all([
+  const [veh, ppl, anim, garage] = await Promise.all([
     Promise.all(VEH_MODELS.map(m => load(base + m + '.glb'))),
     Promise.all(PEOPLE.map(m => load(base + m + '.glb'))),
     load(base + 'anims.glb'),
+    load(base + 'garage.glb'),
   ]);
+  sets.garage = garage.scene;
   VEH_MODELS.forEach((m, i) => { templates[m] = buildTemplate(veh[i].scene, m); });
   templates.racer = buildBike('racer'); templates.superbike = buildBike('superbike'); templates.ship = buildShip('ship'); templates.shipx = buildShip('shipx');
   ppl.forEach(g => people.push(prepPerson(g.scene)));

@@ -22,6 +22,8 @@ export class Vehicle {
     this.scene = scene; this.st = stats; this.isBike = stats.kind === 'bike'; this.kind = stats.kind; this.isBoat = stats.kind === 'boat'; this.air = ['heli', 'plane', 'space'].includes(stats.kind); this.alt = { heli: 11, plane: 14, space: 1.3 }[stats.kind] || 0; this.y = 0; this.vy = 0; this.airT = 0; this.trickYaw = 0; this.trickFlip = 0; this.tricks = 0; this.canJump = stats.kind === 'car' || stats.kind === 'bike'; this.boatForm = false; this.ey = 0; this.eyT = 0; this.pitch = 0; this.padT = 0; this.useElev = false; this.onCut = false; this.name = o.name || 'Racer'; this.id = o.id; this.color = o.color ?? stats.color;
     this.x = 0; this.z = 0; this.h = 0; this.vx = 0; this.vz = 0; this.vf = 0; this.steer = 0; this.slip = 0;
     this.nitro = 0.5; this.boosting = false; this.drift = false; this.draft = false;
+    this.mass = stats.mass || { bike: 260, car: 1400, boat: 1300, heli: 2200, plane: 1800, space: 3000 }[stats.kind] || 1400;   // kg, for collisions
+    this.axS = 0; this.ayS = 0; this.bp = 0; this.bpv = 0; this.br = 0; this.brv = 0; this.hy = 0; this.hv = 0;   // body motion: pitch, roll, heave
     this.idx = 0; this.lapsDone = 0; this.started = false; this.finished = false; this.finishTime = 0; this.eliminated = false; this.score = 0;
     this.input = { steer: 0, gas: 0, brake: 0, hand: false, nitro: false };
     const dims = { bike: [0.45, 0.7, 0.55], boat: [0.85, 1.1, 1.4], heli: [1.1, 1.5, 1.1], plane: [1.9, 1.7, 0.9], space: [1.5, 1.5, 1.3] }[stats.kind] || [1.02, 1.15, 1.25];
@@ -94,13 +96,16 @@ export class Vehicle {
     if (hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 7 * dt);
     const sp = Math.abs(vf);
     const yawMax = Math.min(2.5, sp * 0.42, st.grip * (hand ? 1.4 : 1) * (this.wheelieT > 0 ? 0.55 : 1) / Math.max(sp, 5));
-    this.h += this.steer * yawMax * (vf >= 0 ? 1 : -1) * dt;
+    this.h += this.steer * yawMax * (vf >= 0 ? 1 : -1) * dt; if (this.yawKick) { const yk = clamp(this.yawKick, -0.5, 0.5); this.h += yk * 0.5; this.yawKick = 0; }
     this.drift = (hand && sp > 10) || (this.drift && Math.abs(vl) > 2.5 && sp > 9);
     const nfx = Math.sin(this.h), nfz = Math.cos(this.h);
     const wx = fx_ * vf + fz * vl, wz = fz * vf - fx_ * vl;
     vf = wx * nfx + wz * nfz; vl = wx * nfz - wz * nfx;
     const soft = this.isBoat || this.boatForm ? 4.2 : this.air ? 6.5 : 0;
-    vl *= Math.exp(-(flying ? 0.2 : this.drift ? (this.isBike ? 3.4 : 2.6) : soft || (this.isBike ? 11 : 9)) * dt);
+    { const want = vl * (1 - Math.exp(-(flying ? 0.2 : this.drift ? (this.isBike ? 3.4 : 2.6) : soft || (this.isBike ? 11 : 9)) * dt)), cap = flying || soft ? Infinity : st.grip * (this.drift ? 0.9 : 1.6) * dt * (inp.brake > 0.5 && sp > 20 ? 0.85 : 1);
+      vl -= Math.sign(want) * Math.min(Math.abs(want), cap); }   // tyres can only pull so hard: big sideways speed becomes a slide
+    if (dt > 0) { const axN = (vf - (this.vfPrev ?? vf)) / dt, yaw = Math.atan2(Math.sin(this.h - (this.hPrev ?? this.h)), Math.cos(this.h - (this.hPrev ?? this.h))) / dt, k = Math.min(1, dt * 9); this.axS += (clamp(axN, -60, 40) - this.axS) * k; this.ayS += (clamp(vf * yaw, -45, 45) - this.ayS) * k; }
+    this.vfPrev = vf; this.hPrev = this.h;
     this.slip = Math.abs(vl); this.vf = vf; if (vf > this.topSpeed) this.topSpeed = vf;
     this.vx = nfx * vf + nfz * vl; this.vz = nfz * vf - nfx * vl;
     this.x += this.vx * dt; this.z += this.vz * dt;
@@ -147,7 +152,7 @@ export class Vehicle {
       this.airT += dt; this.vy -= 22 * dt; this.y += this.vy * dt;
       if (!this.ai && !this.frozen) { this.trickYaw += this.input.steer * 6.5 * dt; if (this.input.brake > 0.3) this.trickFlip -= 5.5 * dt; if (this.input.hand) this.trickFlip += 5.5 * dt; }
       if (this.y <= 0 && this.vy < 0) {
-        const dur = this.airT; this.y = 0; this.airT = 0; this.vy = 0; const bad = Math.abs(wrap(this.trickYaw)) > 0.95 || Math.abs(wrap(this.trickFlip)) > 0.95;
+        const dur = this.airT; this.hv -= Math.min(3.5, Math.abs(this.vy) * 0.22); this.bpv += 0.6; this.y = 0; this.airT = 0; this.vy = 0; const bad = Math.abs(wrap(this.trickYaw)) > 0.95 || Math.abs(wrap(this.trickFlip)) > 0.95;
         const n = Math.round(Math.abs(this.trickYaw) / (Math.PI * 2)) + Math.round(Math.abs(this.trickFlip) / (Math.PI * 2)); this.trickYaw = this.trickFlip = 0;
         if (bad) { this.hp = Math.max(1, this.hp - 30); this.crash(); this.landed = 'bad'; } else { this.impact = Math.max(this.impact, 4); this.justLanded = true; if (n === 0 && (dur > 0.85 || this.bigKick)) { this.bigAir = dur; this.bigAirKick = this.bigKick; } this.bigKick = false; if (n > 0) { this.tricks += n; this.nitro = Math.min(1, this.nitro + 0.3 * n); this.landed = n; } }
       }
@@ -242,9 +247,12 @@ export class Vehicle {
       const pitch = climbP + (this.kind === 'heli' ? (this.input.gas > 0 ? 0.16 : 0) - (this.input.brake > 0 ? 0.14 : 0) : (this.isBoat || this.boatForm) ? -Math.min(0.1, sp * 0.002) : 0);
       this.tilt.rotation.x += (pitch - this.tilt.rotation.x) * k * 0.5;
     } else {
-      this.tilt.rotation.z += (this.steer * g * 0.055 - this.tilt.rotation.z) * k;
-      const pitch = (this.boosting ? -0.035 : 0) + (this.input.brake > 0 && sp > 5 ? 0.03 : 0) - (this.input.gas > 0 ? 0.012 : 0);
-      this.tilt.rotation.x += (pitch - this.tilt.rotation.x) * k;
+      // sprung body: squats under power, dives under braking, rolls out of corners, bounces on landings
+      const d = Math.min(dt, 0.033), tp = clamp(-this.axS * 0.0042, -0.07, 0.06) - (this.boosting ? 0.015 : 0), tr = this.crashT > 0 ? 0 : clamp(this.ayS * 0.0034, -0.08, 0.08);
+      this.bpv += ((tp - this.bp) * 85 - this.bpv * 10) * d; this.bp += this.bpv * d;
+      this.brv += ((tr - this.br) * 75 - this.brv * 9) * d; this.br += this.brv * d;
+      this.hv += (-this.hy * 130 - this.hv * 13) * d; this.hy += this.hv * d;
+      this.tilt.rotation.x = this.bp; this.tilt.rotation.z = this.br; this.tilt.position.y = clamp(this.hy, -0.18, 0.12);
     }
     if (this.trickFlip) this.tilt.rotation.x = this.trickFlip;
     for (const sp2 of m.spinners) sp2.m.rotation[sp2.axis] += (this.kind === 'boat' ? sp : 38) * dt;
@@ -284,16 +292,17 @@ export function collide(a, b, fx) {
     const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz), min = a.rad + b.rad;
     if (d >= min || d < 1e-4) continue;
     const nx = dx / d, nz = dz / d, pen = min - d, rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
-    const ma = a.remote ? 0 : (a.isBike ? 0.7 : 0.5), mb = b.remote ? 0 : (b.isBike ? 0.7 : 0.5), tot = (ma + mb) || 1;
-    a.x -= nx * pen * ma / tot; a.z -= nz * pen * ma / tot; b.x += nx * pen * mb / tot; b.z += nz * pen * mb / tot;
+    // momentum exchange by mass: a bike bounces off a car, a car shoves traffic, nobody moves a remote car (its owner does)
+    const ia = a.remote ? 0 : 1 / a.mass, ib = b.remote ? 0 : 1 / b.mass, it = (ia + ib) || 1;
+    a.x -= nx * pen * ia / it; a.z -= nz * pen * ia / it; b.x += nx * pen * ib / it; b.z += nz * pen * ib / it;
     if (rv < 0) {
-      const j = -rv * 0.75;
-      if (!a.remote) { a.vx -= nx * j * (b.remote ? 1 : 0.5); a.vz -= nz * j * (b.remote ? 1 : 0.5); }
-      if (!b.remote) { b.vx += nx * j * (a.remote ? 1 : 0.5); b.vz += nz * j * (a.remote ? 1 : 0.5); }
+      const j = -rv * 1.12 / it;   // restitution 0.12: cars thump, they don't bounce like balls
+      if (!a.remote) { a.vx -= nx * j * ia; a.vz -= nz * j * ia; a.yawKick = (a.yawKick || 0) + (nx * Math.cos(a.h) - nz * Math.sin(a.h)) * j * ia * 0.05; }
+      if (!b.remote) { b.vx += nx * j * ib; b.vz += nz * j * ib; b.yawKick = (b.yawKick || 0) - (nx * Math.cos(b.h) - nz * Math.sin(b.h)) * j * ib * 0.05; }
       hit = Math.max(hit, -rv); a.lastHit = b; b.lastHit = a;
       if (-rv > 6 && a.ramDamage && b.ramDamage) { const sa = Math.hypot(a.vx, a.vz), sb = Math.hypot(b.vx, b.vz), tot = sa + sb + 1e-3, k = a.ramDamage * -rv * 2.2; if (!a.remote && a.damage(k * sb / tot, fx)) a.wreckedBy = b; if (!b.remote && b.damage(k * sa / tot, fx)) b.wreckedBy = a; }
       if (-rv > 4 && fx) fx.spark((ax + bx) / 2, 0.6, (az + bz) / 2, a.vx, a.vz);
-      for (const v of [a, b]) if (v.isBike && -rv > 12 && !v.remote && v.safeT <= 0) v.crash();
+      for (const v of [a, b]) if (v.isBike && -rv > Math.max(12, (v.crashVn || 13) - 1) && !v.remote && v.safeT <= 0) v.crash();
     }
   }
   if (hit > 0) { a.impact = Math.max(a.impact, hit); b.impact = Math.max(b.impact, hit); }

@@ -18,7 +18,9 @@ export function initAudio() {
   loadLoops();
   startMusic();
 }
-export function setVolumes() { if (master) master.gain.value = save.settings.sfx; if (engBus) engBus.gain.value = (save.settings.engine ?? 0.8) * 1.6; if (musicEl) musicEl.volume = save.settings.music; }
+let ducked = false;
+export function duck(on) { ducked = on; if (musicEl) musicEl.volume = save.settings.music * (on ? 0.25 : 1); }   // music drops under the talk scenes
+export function setVolumes() { if (master) master.gain.value = save.settings.sfx; if (engBus) engBus.gain.value = (save.settings.engine ?? 0.8) * 1.6; if (musicEl) musicEl.volume = save.settings.music * (ducked ? 0.25 : 1); }
 function startMusic() {
   if (musicEl) return;
   musicEl = new Audio(); musicEl.volume = save.settings.music;

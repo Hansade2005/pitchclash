@@ -153,3 +153,19 @@ export function hud(i, s) {
     g.fillStyle = '#ffe14a'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(150 - (s.me.x * mapS + mapOx), s.me.z * mapS + mapOz, 5, 0, 7); g.fill(); g.stroke();
   }
 }
+
+// ---- talk scenes: letterbox bars, speaker name plate, typewriter subtitles
+let $talk = null, typing = null;
+export function talkShow() {
+  if (!$talk) { $talk = document.createElement('div'); $talk.id = 'talk'; $talk.innerHTML = '<i class="bar top"></i><i class="bar bot"></i><div class="box"><div class="who"><b></b><span></span></div><p></p><div class="hint"><kbd>A</kbd> / Enter next &nbsp;·&nbsp; <kbd>B</kbd> / Esc skip</div></div>'; document.body.appendChild($talk); }
+  hideMenu(); $hud.style.display = 'none'; $talk.style.display = 'block'; requestAnimationFrame(() => $talk.classList.add('on'));
+}
+export function talkLine({ name, role, color, text }) {
+  const b = $talk.querySelector('.who b'), r = $talk.querySelector('.who span'), p = $talk.querySelector('p');
+  b.textContent = name; b.style.color = color; r.textContent = role || ''; $talk.querySelector('.box').style.setProperty('--ac', color);
+  clearInterval(typing); let n = 0; p.textContent = ''; p.dataset.full = text;
+  typing = setInterval(() => { n += 2; p.textContent = text.slice(0, n); if (n >= text.length) { clearInterval(typing); typing = null; } }, 30);
+}
+export function talkTyping() { return !!typing; }
+export function talkFinish() { if (typing) { clearInterval(typing); typing = null; const p = $talk.querySelector('p'); p.textContent = p.dataset.full; } }
+export function talkHide() { if (!$talk) return; clearInterval(typing); typing = null; $talk.classList.remove('on'); $talk.style.display = 'none'; }

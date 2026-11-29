@@ -36,7 +36,7 @@ export const KINDS = { car: 'Cars', bike: 'Bikes', boat: 'Boats', heli: 'Helicop
 export const kindOf = id => VEHICLES[id].kind;
 export const idsOf = kind => Object.keys(VEHICLES).filter(k => VEHICLES[k].kind === kind);
 export const PAINTS = [0xe6191e, 0x1a5ae6, 0xf2c40a, 0x19c964, 0xff7a00, 0xb026ff, 0xededf2, 0x15151a, 0x00d5ff, 0xff3fa0];
-export const AI_NAMES = ['Rex', 'Lena', 'Blaze', 'Nova', 'Jett', 'Kira', 'Dash', 'Zoe', 'Axel', 'Mika', 'Colt', 'Ivy'];
+export const AI_NAMES = ['Ryder', 'Sasha', 'Blaze', 'Nova', 'Jett', 'Kira', 'Dash', 'Zoe', 'Axel', 'Mika', 'Colt', 'Ivy'];
 export const RULES = { sprint: 'Classic Race', versus: 'Versus Duel', knockdown: 'Knockdown', toxic: 'Toxic Tag', gates: 'Drift Gates', catch: 'Catch the Runner', combat: 'Combat Race', pursuit: 'Escape the Police', rush: 'City Rush', relay: 'Land & Sea Relay', elim: 'Elimination', orbs: 'Orb Rush', trial: 'Time Trial' };
 export const ROAD_ONLY = ['pursuit', 'rush', 'relay', 'knockdown', 'toxic', 'gates', 'catch'];
 export const rulesFor = kind => Object.keys(RULES).filter(r => kind === 'car' || kind === 'bike' || !ROAD_ONLY.includes(r));
@@ -118,7 +118,7 @@ const def = () => ({
   owned: Object.fromEntries(['fox', 'cruiser', 'skiff', 'hornet', 'skylark', 'comet'].map(i => [i, { eng: 0, grip: 0, nitro: 0 }])),
   sel: { car: 'fox', bike: 'cruiser', boat: 'skiff', heli: 'hornet', plane: 'skylark', space: 'comet' }, paint: {},
   tour: { car: {}, bike: {}, boat: {}, heli: {}, plane: {}, space: {} }, xp: 0, best: {}, stats: { races: 0, wins: 0, wrecks: 0, busted: 0 },
-  settings: { quality: 'auto', music: 0.4, sfx: 0.8, engine: 0.8, assist: 'easy', autoGas: false },
+  settings: { quality: 'auto', music: 0.4, sfx: 0.8, engine: 0.8, voice: 1, talk: true, assist: 'easy', autoGas: false },
 });
 export let save = def();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...def(), ...s, settings: { ...def().settings, ...s.settings }, tour: { ...def().tour, ...s.tour }, sel: { ...def().sel, ...s.sel }, owned: { ...def().owned, ...s.owned }, stats: { ...def().stats, ...s.stats } }; } catch (e) {}

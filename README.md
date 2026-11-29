@@ -30,6 +30,14 @@ Menus work fully with a controller (D-pad/stick, A = select, B = back).
 **Settings → Driving help: Easy** (default) brakes for corners and steers you off walls.
 **Auto-accelerate** makes it steer-only.
 
+## What's new in 3.4
+
+- **Story mode with talk scenes.** The crew (Kofi the crew chief, Lena the crew driver), a street boss in every one of the 15 countries and Rex Vance, the reigning champion, waiting in Australia. Scenes play in the crew garage with cinematic camera cuts, talking animations, subtitles and recorded voices (173 lines, Kokoro TTS; `tools/voices/build_voices.mjs`).
+- **Bets.** Before every World Tour and Quick Race event: bet on winning, finishing top 3 or beating the boss. Grand Finals offer **pink slips** – win the boss's car.
+- **Crew garage** built in Blender 4.5 LTS (`tools/garage/build_garage.py`): reflective concrete floor, brick back wall with roller shutters, neon sign, LED bars, car lift, tool cabinets, tyre stacks and a turntable. It is the backdrop for the menus (docked left on wide screens, your car on the right), the garage, the podium and the talk scenes.
+- **Post-processing** on every frame, including split-screen: colour grade, vignette, soft bloom (medium/high) and the three.js **FXAA** pass. Low graphics keeps just the grade and FXAA for integrated GPUs such as Intel UHD 620.
+- **Physics:** sprung bodies (squat, dive, roll, landing bounce), collisions that respect mass (bikes bounce off cars, cars shove each other; glancing hits twist the car) and tyre grip that runs out, so big sideways speed becomes a slide.
+
 ## What's new in 3.3
 
 - **More shortcuts and stunt routes.** Every circuit has at least one side route and most have two or three (62 in total): the construction shortcut, a pink **stunt route** with a big kicker ramp, and a brown **dirt trail** with bumps where bikes are faster and cars slower. Routes now curve smoothly out of and back into the main road. All routes appear on the minimap; finishing one pays a bonus. Routes over the water section close in Land & Sea Relay.
